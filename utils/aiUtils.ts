@@ -4,6 +4,7 @@ import { GoogleGenAI } from "@google/genai";
 export const refineTextWithAI = async (text: string, lang: 'es' | 'en'): Promise<string> => {
   if (!text || text.trim().length === 0) return "";
   
+  console.time('AI Refine Time');
   const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
   
   const systemInstruction = lang === 'es'
@@ -22,7 +23,7 @@ export const refineTextWithAI = async (text: string, lang: 'es' | 'en'): Promise
 
   try {
     const response = await ai.models.generateContent({
-      model: 'gemini-3-flash-preview',
+      model: 'gemini-1.5-flash',
       contents: text,
       config: {
         systemInstruction,
@@ -30,6 +31,7 @@ export const refineTextWithAI = async (text: string, lang: 'es' | 'en'): Promise
       },
     });
 
+    console.timeEnd('AI Refine Time');
     return response.text?.trim() || text;
   } catch (error) {
     console.error("AI Refine Error:", error);
